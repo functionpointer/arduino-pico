@@ -112,6 +112,7 @@ int __wrap_dns_local_removehost(const char * hostname,const ip_addr_t * addr) {
 #endif
 void __wrap_dns_setserver(u8_t numdns,const ip_addr_t * dnsserver) {
 #ifdef __FREERTOS
+    __startLWIPThread();
     if (!__isLWIPThread()) {
         __dns_setserver_req req = { numdns, dnsserver };
         __lwip(__dns_setserver, &req);

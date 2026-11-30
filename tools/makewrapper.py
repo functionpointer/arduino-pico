@@ -72,6 +72,10 @@ ifdefs['sys_timeout'] = "#if !LWIP_DEBUG_TIMERNAMES"
 
 ifdefs['lfs_migrate'] = "#ifdef LFS_MIGRATE"
 
+# functions that need to call __startLWIPThread
+add_startlwipthread = {}
+add_startlwipthread['dns_setserver'] = 1
+
 # ctags entries which appear but should be skipped
 skips = {}
 skips['TCP_PCB_COMMON'] = 1
@@ -140,6 +144,8 @@ for line in ctags.stdout.readlines():
 
         funcdef = functype + " __wrap_" + func +  api['signature'] + " {\n"
         funcdef = funcdef + "#ifdef __FREERTOS\n"
+        if func in add_startlwipthread:
+            funcdef = funcdef + "    __startLWIPThread();\n"
         funcdef = funcdef + "    if (!" + args.threadcheck + "()) {\n"
         if not functype == "void":
             funcdef = funcdef + "        " + functype + " ret;\n"
